@@ -1,0 +1,324 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sandip's Cafe — Smart QR Food Ordering</title>
+    <script src="/js/theme.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+    <style>
+        :root{--red:#FF3B3B;--red2:#E02020;--red3:#B91C1C;--navy:#0D0D1A;--navy2:#13131F;--navy3:#1A1A2E;--green:#22C55E;--orange:#F59E0B;--blue:#3B82F6;--purple:#A855F7;--pink:#EC4899;}
+        *{margin:0;padding:0;box-sizing:border-box;}
+        html{scroll-behavior:smooth;}
+        body{font-family:'Poppins',sans-serif;background:var(--navy);color:white;min-height:100vh;overflow-x:hidden;}
+        body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 60% 50% at 20% 20%,rgba(255,59,59,0.08) 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 80% 80%,rgba(59,130,246,0.06) 0%,transparent 60%);pointer-events:none;}
+        nav{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:64px;background:rgba(13,13,26,0.9);backdrop-filter:blur(24px);border-bottom:1px solid rgba(255,255,255,0.05);}
+        .nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none;}
+        .nav-logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--red),var(--red3));display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 0 20px rgba(255,59,59,0.3);}
+        .nav-name{font-size:16px;font-weight:800;color:white;}
+        .nav-right{display:flex;align-items:center;gap:6px;}
+        .nav-link{padding:7px 14px;border-radius:8px;font-size:12px;font-weight:600;color:rgba(255,255,255,0.5);text-decoration:none;transition:all 0.2s;}
+        .nav-link:hover{color:white;background:rgba(255,255,255,0.07);}
+        .nav-pill{padding:8px 18px;border-radius:10px;font-size:12px;font-weight:700;color:white;text-decoration:none;background:linear-gradient(135deg,var(--red),var(--red2));box-shadow:0 0 20px rgba(255,59,59,0.25);transition:all 0.2s;}
+        .nav-pill:hover{transform:translateY(-1px);}
+        .hero{position:relative;z-index:1;text-align:center;padding:100px 24px 60px;max-width:780px;margin:0 auto;}
+        .hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(255,59,59,0.1);border:1px solid rgba(255,59,59,0.2);padding:7px 18px;border-radius:100px;font-size:12px;font-weight:700;color:var(--red);margin-bottom:28px;letter-spacing:0.5px;}
+        .eyebrow-dot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulse 2s ease infinite;}
+        @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(0.8);}}
+        .hero-title{font-size:clamp(40px,7vw,76px);font-weight:900;line-height:1.05;letter-spacing:-2px;margin-bottom:24px;}
+        .line2{background:linear-gradient(135deg,var(--red) 0%,var(--orange) 50%,var(--pink) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+        .hero-sub{font-size:17px;color:rgba(255,255,255,0.45);line-height:1.75;max-width:500px;margin:0 auto 44px;font-weight:400;}
+        .hero-sub strong{color:rgba(255,255,255,0.75);font-weight:600;}
+        .hero-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+        .btn-primary{display:inline-flex;align-items:center;gap:8px;padding:16px 32px;border-radius:14px;font-size:14px;font-weight:700;color:white;text-decoration:none;background:linear-gradient(135deg,var(--red),var(--red2));box-shadow:0 0 0 1px rgba(255,59,59,0.3),0 8px 32px rgba(255,59,59,0.3);transition:all 0.25s;}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(255,59,59,0.4),0 16px 40px rgba(255,59,59,0.4);}
+        .btn-ghost{display:inline-flex;align-items:center;gap:8px;padding:16px 32px;border-radius:14px;font-size:14px;font-weight:700;color:rgba(255,255,255,0.7);text-decoration:none;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);transition:all 0.25s;}
+        .btn-ghost:hover{background:rgba(255,255,255,0.1);color:white;transform:translateY(-2px);}
+        .bento-section{position:relative;z-index:1;padding:0 28px 100px;max-width:1160px;margin:0 auto;}
+        .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;}
+        .g-card{border-radius:24px;overflow:hidden;position:relative;border:1px solid rgba(255,255,255,0.06);background:var(--navy2);transition:transform 0.35s cubic-bezier(0.34,1.2,0.64,1),box-shadow 0.35s;}
+        .g-card:hover{transform:translateY(-6px) scale(1.01);box-shadow:0 24px 60px rgba(0,0,0,0.4);}
+        .g1{grid-column:span 8;min-height:360px;background:linear-gradient(145deg,#110D1E,#1A0D2E);}
+        .g2{grid-column:span 4;min-height:360px;background:linear-gradient(145deg,#1A0D10,#2E1212);}
+        .g3{grid-column:span 4;min-height:240px;background:linear-gradient(145deg,#0D1A15,#0D2E1E);}
+        .g4{grid-column:span 4;min-height:240px;background:linear-gradient(145deg,#0D101A,#0D192E);}
+        .g5{grid-column:span 4;min-height:240px;background:linear-gradient(145deg,#1A150D,#2E200D);}
+        .g6{grid-column:span 5;min-height:260px;background:linear-gradient(145deg,#130D1A,#1E1030);}
+        .g7{grid-column:span 7;min-height:260px;background:linear-gradient(145deg,#0D1218,#0D1E2E);}
+        .g8{grid-column:span 12;min-height:140px;background:linear-gradient(135deg,var(--red),var(--red2),#7C0A0A);border:none;}
+        .g1::before,.g2::before,.g3::before,.g4::before,.g5::before,.g6::before{content:'';position:absolute;inset:0;pointer-events:none;}
+        .g1::before{background:radial-gradient(ellipse 60% 60% at 80% 20%,rgba(168,85,247,0.12),transparent);}
+        .g2::before{background:radial-gradient(ellipse 80% 80% at 50% 0%,rgba(255,59,59,0.15),transparent);}
+        .g3::before{background:radial-gradient(ellipse 80% 80% at 50% 0%,rgba(34,197,94,0.1),transparent);}
+        .g4::before{background:radial-gradient(ellipse 80% 80% at 50% 0%,rgba(59,130,246,0.1),transparent);}
+        .g5::before{background:radial-gradient(ellipse 80% 80% at 50% 0%,rgba(245,158,11,0.1),transparent);}
+        .g6::before{background:radial-gradient(ellipse 80% 80% at 50% 0%,rgba(168,85,247,0.1),transparent);}
+        .pad{padding:28px;height:100%;display:flex;flex-direction:column;position:relative;z-index:1;}
+        .pad-center{padding:28px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;z-index:1;}
+        .c-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(168,85,247,0.15);border:1px solid rgba(168,85,247,0.25);padding:5px 12px;border-radius:100px;font-size:11px;font-weight:700;color:#C084FC;margin-bottom:20px;width:fit-content;}
+        .g1 h2{font-size:30px;font-weight:900;line-height:1.15;letter-spacing:-0.5px;margin-bottom:14px;}
+        .g1 h2 em{font-style:normal;background:linear-gradient(135deg,#A855F7,#EC4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+        .g1 p{font-size:14px;color:rgba(255,255,255,0.45);line-height:1.7;margin-bottom:28px;max-width:380px;}
+        .g1-btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#A855F7,#7C3AED);color:white;padding:12px 22px;border-radius:12px;text-decoration:none;font-size:13px;font-weight:700;box-shadow:0 0 24px rgba(168,85,247,0.3);width:fit-content;transition:all 0.2s;}
+        .g1-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(168,85,247,0.4);}
+        .phone-wrap{position:absolute;right:24px;bottom:0;width:155px;}
+        .p-shell{background:#0A0A14;border-radius:28px;padding:8px;border:2px solid rgba(255,255,255,0.08);box-shadow:0 20px 60px rgba(0,0,0,0.6);}
+        .p-screen{background:#13131F;border-radius:20px;overflow:hidden;}
+        .p-bar{background:linear-gradient(135deg,var(--red),var(--red2));padding:10px 12px;}
+        .p-bar-t{font-size:10px;font-weight:800;color:white;}
+        .p-bar-s{font-size:8px;color:rgba(255,255,255,0.65);margin-top:1px;}
+        .p-cats{display:flex;gap:5px;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.05);}
+        .p-cat{font-size:7px;font-weight:700;padding:3px 7px;border-radius:20px;}
+        .p-cat.active{background:var(--red);color:white;}
+        .p-cat.inactive{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.4);}
+        .p-items{padding:8px 10px;display:flex;flex-direction:column;gap:5px;}
+        .p-item{background:rgba(255,255,255,0.04);border-radius:8px;padding:7px 9px;display:flex;justify-content:space-between;align-items:center;border:1px solid rgba(255,255,255,0.04);}
+        .p-item-l{display:flex;flex-direction:column;gap:2px;}
+        .p-item-n{font-size:8px;font-weight:700;color:rgba(255,255,255,0.85);}
+        .p-item-d{font-size:6px;color:rgba(255,255,255,0.3);}
+        .p-item-r{display:flex;flex-direction:column;align-items:flex-end;gap:3px;}
+        .p-item-p{font-size:9px;font-weight:800;color:var(--red);}
+        .p-item-btn{width:16px;height:16px;background:var(--red);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:white;}
+        .p-cart{background:linear-gradient(135deg,var(--red),var(--red2));margin:8px 10px 10px;border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;}
+        .p-cart-l{font-size:8px;font-weight:700;color:white;}
+        .p-cart-r{font-size:8px;font-weight:800;color:rgba(255,255,255,0.9);}
+        .qr-visual{width:110px;height:110px;background:white;border-radius:16px;padding:10px;margin-bottom:16px;}
+        .scan-bar{position:absolute;left:24px;right:24px;height:2px;background:linear-gradient(90deg,transparent,var(--red),transparent);animation:scan 2.5s ease-in-out infinite;box-shadow:0 0 8px var(--red);}
+        @keyframes scan{0%{top:48px;opacity:0;}10%{opacity:1;}90%{opacity:1;}100%{top:158px;opacity:0;}}
+        .g2 h3{font-size:18px;font-weight:800;margin-bottom:6px;}
+        .g2 p{font-size:12px;color:rgba(255,255,255,0.4);line-height:1.6;}
+        .scan-link{margin-top:auto;display:block;background:rgba(255,59,59,0.12);border:1px solid rgba(255,59,59,0.2);color:var(--red);padding:10px;border-radius:12px;text-align:center;font-size:12px;font-weight:700;text-decoration:none;transition:all 0.2s;}
+        .scan-link:hover{background:rgba(255,59,59,0.2);}
+        .c-icon{font-size:36px;margin-bottom:14px;display:block;}
+        .order-mini{display:flex;flex-direction:column;gap:7px;margin-bottom:16px;}
+        .order-mini-item{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.04);border-radius:10px;padding:9px 12px;border:1px solid rgba(255,255,255,0.04);}
+        .omi-left{display:flex;flex-direction:column;gap:2px;}
+        .omi-title{font-size:11px;font-weight:700;color:rgba(255,255,255,0.85);}
+        .omi-sub{font-size:9px;color:rgba(255,255,255,0.3);}
+        .omi-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;}
+        .badge-pending{background:rgba(255,59,59,0.15);color:var(--red);}
+        .badge-cooking{background:rgba(245,158,11,0.15);color:var(--orange);}
+        .badge-ready{background:rgba(34,197,94,0.15);color:var(--green);}
+        .g3 h3{font-size:17px;font-weight:800;color:var(--green);margin-bottom:10px;}
+        .g3-link,.g5-link{margin-top:auto;padding:10px;border-radius:12px;text-align:center;font-size:12px;font-weight:700;text-decoration:none;display:block;transition:all 0.2s;}
+        .g3-link{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.2);color:var(--green);}
+        .g3-link:hover{background:rgba(34,197,94,0.2);}
+        .big-stat{font-size:56px;font-weight:900;letter-spacing:-2px;line-height:1;background:linear-gradient(135deg,var(--blue),#60A5FA);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+        .stat-lbl{font-size:13px;font-weight:600;color:rgba(255,255,255,0.4);margin-top:6px;}
+        .mini-stats{display:flex;gap:10px;margin-top:24px;}
+        .mini-stat{flex:1;background:rgba(255,255,255,0.04);border-radius:12px;padding:12px;border:1px solid rgba(255,255,255,0.04);text-align:center;}
+        .mini-stat-n{font-size:18px;font-weight:800;}
+        .mini-stat-l{font-size:10px;color:rgba(255,255,255,0.3);margin-top:2px;}
+        .g5 h3{font-size:17px;font-weight:800;color:var(--orange);margin-bottom:12px;}
+        .feat-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+        .feat-item{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.04);border-radius:10px;padding:9px 12px;}
+        .feat-icon{font-size:14px;width:28px;height:28px;border-radius:8px;background:rgba(245,158,11,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+        .feat-text{font-size:11px;font-weight:600;color:rgba(255,255,255,0.7);}
+        .g5-link{background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);color:var(--orange);}
+        .g5-link:hover{background:rgba(245,158,11,0.2);}
+        .g6 h3{font-size:17px;font-weight:800;color:#C084FC;margin-bottom:14px;}
+        .pay-list{display:flex;flex-direction:column;gap:8px;}
+        .pay-row{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.04);border-radius:12px;padding:12px 14px;border:1px solid rgba(255,255,255,0.04);}
+        .pay-name{font-size:13px;font-weight:600;color:rgba(255,255,255,0.8);}
+        .pay-status{font-size:10px;font-weight:700;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.2);color:var(--green);padding:3px 8px;border-radius:6px;}
+        .g7 h3{font-size:17px;font-weight:800;color:rgba(255,255,255,0.9);margin-bottom:20px;}
+        .steps-row{display:flex;align-items:flex-start;}
+        .step-box{flex:1;text-align:center;}
+        .step-circle{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:20px;margin:0 auto 10px;}
+        .step-lbl{font-size:11px;font-weight:600;color:rgba(255,255,255,0.4);}
+        .step-connector{flex:1;height:1px;background:rgba(255,255,255,0.06);margin-top:24px;}
+        .tech-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px;}
+        .tech-chip{padding:5px 12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);border-radius:100px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.5);}
+        .cta-wrap{padding:40px 48px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;position:relative;z-index:1;}
+        .cta-title{font-size:26px;font-weight:900;letter-spacing:-0.5px;margin-bottom:6px;}
+        .cta-sub{font-size:14px;color:rgba(255,255,255,0.65);}
+        .cta-btns{display:flex;gap:10px;flex-wrap:wrap;flex-shrink:0;}
+        .cta-btn-w{padding:13px 26px;border-radius:12px;font-size:13px;font-weight:700;text-decoration:none;background:white;color:var(--red);transition:all 0.2s;}
+        .cta-btn-w:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.2);}
+        .cta-btn-o{padding:13px 26px;border-radius:12px;font-size:13px;font-weight:700;text-decoration:none;background:rgba(255,255,255,0.12);color:white;border:1px solid rgba(255,255,255,0.2);transition:all 0.2s;}
+        .cta-btn-o:hover{background:rgba(255,255,255,0.2);transform:translateY(-2px);}
+        footer{position:relative;z-index:1;text-align:center;padding:32px 24px;border-top:1px solid rgba(255,255,255,0.05);font-size:12px;color:rgba(255,255,255,0.2);}
+        footer strong{color:rgba(255,255,255,0.4);}
+        @media(max-width:900px){
+            .g1,.g2,.g3,.g4,.g5,.g6,.g7{grid-column:span 12;}
+            .phone-wrap{display:none;}
+            nav{padding:0 20px;}
+            .nav-link{display:none;}
+            .cta-wrap{padding:28px 24px;}
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="/" class="nav-brand">
+        <div class="nav-logo">☕</div>
+        <div class="nav-name">Sandip's Cafe</div>
+    </a>
+    <div class="nav-right">
+        <a href="/order?table=1&restaurant=1" class="nav-link">📱 Menu</a>
+        <a href="/kitchen" class="nav-link">🍳 Kitchen</a>
+        <a href="/admin" class="nav-link">⚙️ Admin</a>
+        <a href="/superadmin" class="nav-link">🛡️ Super Admin</a>
+        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">☀️</button>
+        <a href="/register" class="nav-pill">+ Register Cafe</a>
+    </div>
+</nav>
+
+<div class="hero">
+    <div class="hero-eyebrow"><div class="eyebrow-dot"></div>BIT Final Year Project — Sandip KC</div>
+    <h1 class="hero-title">The Smarter Way<br/><span class="line2">to Order Food</span></h1>
+    <p class="hero-sub">Scan a QR code. Browse the menu. Place your order.<br/><strong>No app. No waiting. No mistakes.</strong></p>
+    <div class="hero-actions">
+        <a href="/order?table=1&restaurant=1" class="btn-primary">📱 Try Live Demo →</a>
+        <a href="/admin" class="btn-ghost">⚙️ Admin Panel</a>
+    </div>
+</div>
+
+<div class="bento-section">
+<div class="grid">
+
+    <!-- G1 -->
+    <div class="g-card g1">
+        <div class="pad" style="justify-content:flex-start;">
+            <div class="c-tag">✨ Core Feature</div>
+            <h2>Scan. Order.<br/><em>Track in real-time.</em></h2>
+            <p>Customers scan the QR code on their table. The full menu loads instantly on their phone. They order, pay, and see live kitchen updates — all in the browser. Zero app installation required.</p>
+            <a href="/order?table=1&restaurant=1" class="g1-btn">▶ Open Live Demo →</a>
+        </div>
+        <div class="phone-wrap">
+            <div class="p-shell">
+                <div class="p-screen">
+                    <div class="p-bar"><div class="p-bar-t">☕ Sandip's Cafe</div><div class="p-bar-s">🪑 Table 3</div></div>
+                    <div class="p-cats"><div class="p-cat active">Meals</div><div class="p-cat inactive">Snacks</div><div class="p-cat inactive">Drinks</div></div>
+                    <div class="p-items">
+                        <div class="p-item"><div class="p-item-l"><div class="p-item-n">🍛 Dal Bhat</div><div class="p-item-d">Traditional meal</div></div><div class="p-item-r"><div class="p-item-p">Rs.150</div><div class="p-item-btn">+</div></div></div>
+                        <div class="p-item"><div class="p-item-l"><div class="p-item-n">🥟 Veg Momo</div><div class="p-item-d">Steamed dumplings</div></div><div class="p-item-r"><div class="p-item-p">Rs.100</div><div class="p-item-btn">+</div></div></div>
+                        <div class="p-item"><div class="p-item-l"><div class="p-item-n">☕ Milk Tea</div><div class="p-item-d">Fresh brewed</div></div><div class="p-item-r"><div class="p-item-p">Rs.30</div><div class="p-item-btn" style="background:#22C55E;">✓</div></div></div>
+                    </div>
+                    <div class="p-cart"><div class="p-cart-l">🛒 2 items</div><div class="p-cart-r">Rs.280 →</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- G2 -->
+    <div class="g-card g2">
+        <div class="pad-center">
+            <div style="position:relative;margin-bottom:20px;">
+                <div class="qr-visual">
+                    <svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="5" y="5" width="30" height="30" rx="4" fill="#0D0D1A"/><rect x="11" y="11" width="18" height="18" rx="2" fill="white"/><rect x="14" y="14" width="12" height="12" rx="1" fill="#0D0D1A"/>
+                        <rect x="55" y="5" width="30" height="30" rx="4" fill="#0D0D1A"/><rect x="61" y="11" width="18" height="18" rx="2" fill="white"/><rect x="64" y="14" width="12" height="12" rx="1" fill="#0D0D1A"/>
+                        <rect x="5" y="55" width="30" height="30" rx="4" fill="#0D0D1A"/><rect x="11" y="61" width="18" height="18" rx="2" fill="white"/><rect x="14" y="64" width="12" height="12" rx="1" fill="#0D0D1A"/>
+                        <rect x="55" y="55" width="8" height="8" fill="#0D0D1A"/><rect x="66" y="55" width="8" height="8" fill="#0D0D1A"/><rect x="77" y="55" width="8" height="8" fill="#0D0D1A"/>
+                        <rect x="55" y="66" width="8" height="8" fill="#0D0D1A"/><rect x="66" y="66" width="8" height="8" fill="#0D0D1A"/>
+                        <rect x="77" y="77" width="8" height="8" fill="#0D0D1A"/><rect x="55" y="77" width="8" height="8" fill="#0D0D1A"/>
+                        <rect x="38" y="38" width="6" height="6" fill="#FF3B3B"/><rect x="46" y="38" width="6" height="6" fill="#FF3B3B"/>
+                        <rect x="38" y="46" width="6" height="6" fill="#FF3B3B"/><rect x="46" y="46" width="6" height="6" fill="#FF3B3B"/>
+                    </svg>
+                </div>
+                <div class="scan-bar"></div>
+            </div>
+            <h3>Scan &amp; Order</h3>
+            <p style="font-size:12px;color:rgba(255,255,255,0.4);line-height:1.6;margin-bottom:20px;">One unique QR per table. Works on any phone browser instantly.</p>
+            <a href="/order?table=1&restaurant=1" class="scan-link">📱 Try Now →</a>
+        </div>
+    </div>
+
+    <!-- G3 -->
+    <div class="g-card g3">
+        <div class="pad">
+            <span class="c-icon">🍳</span>
+            <h3>Kitchen Dashboard</h3>
+            <div class="order-mini">
+                <div class="order-mini-item"><div class="omi-left"><div class="omi-title">#42 — Table 3</div><div class="omi-sub">2x Dal Bhat, 1x Tea</div></div><div class="omi-badge badge-pending">🔴 New</div></div>
+                <div class="order-mini-item"><div class="omi-left"><div class="omi-title">#41 — Table 1</div><div class="omi-sub">3x Momo, 1x Coffee</div></div><div class="omi-badge badge-cooking">🔥 Cooking</div></div>
+                <div class="order-mini-item"><div class="omi-left"><div class="omi-title">#40 — Table 5</div><div class="omi-sub">1x Fried Rice</div></div><div class="omi-badge badge-ready">✅ Ready</div></div>
+            </div>
+            <a href="/kitchen" class="g3-link">🍳 Open Kitchen →</a>
+        </div>
+    </div>
+
+    <!-- G4 -->
+    <div class="g-card g4">
+        <div class="pad">
+            <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">System Scale</div>
+            <div class="big-stat">∞</div>
+            <div class="stat-lbl">Unlimited tables</div>
+            <div class="mini-stats">
+                <div class="mini-stat"><div class="mini-stat-n" style="color:var(--red);">3</div><div class="mini-stat-l">User Roles</div></div>
+                <div class="mini-stat"><div class="mini-stat-n" style="color:var(--green);">10</div><div class="mini-stat-l">DB Tables</div></div>
+                <div class="mini-stat"><div class="mini-stat-n" style="color:var(--orange);">3</div><div class="mini-stat-l">Payments</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- G5 -->
+    <div class="g-card g5">
+        <div class="pad">
+            <span class="c-icon">⚙️</span>
+            <h3>Admin Panel</h3>
+            <div class="feat-list">
+                <div class="feat-item"><div class="feat-icon">📷</div><span class="feat-text">Upload food photos</span></div>
+                <div class="feat-item"><div class="feat-icon">📊</div><span class="feat-text">Sales reports & charts</span></div>
+                <div class="feat-item"><div class="feat-icon">📱</div><span class="feat-text">Generate QR codes</span></div>
+            </div>
+            <a href="/admin" class="g5-link">⚙️ Open Admin →</a>
+        </div>
+    </div>
+
+    <!-- G6 -->
+    <div class="g-card g6">
+        <div class="pad">
+            <span class="c-icon">💳</span>
+            <h3>Payment Methods</h3>
+            <div class="pay-list">
+                <div class="pay-row"><div class="pay-name">💵 Cash on Delivery</div><div class="pay-status">✓ Live</div></div>
+                <div class="pay-row"><div class="pay-name">📱 eSewa</div><div class="pay-status">✓ Live</div></div>
+                <div class="pay-row"><div class="pay-name">💜 Khalti</div><div class="pay-status">✓ Live</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- G7 -->
+    <div class="g-card g7">
+        <div class="pad">
+            <h3>How it works — 5 Simple Steps</h3>
+            <div class="steps-row">
+                <div class="step-box"><div class="step-circle">📱</div><div class="step-lbl">Scan QR</div></div>
+                <div class="step-connector"></div>
+                <div class="step-box"><div class="step-circle">🍽️</div><div class="step-lbl">Browse</div></div>
+                <div class="step-connector"></div>
+                <div class="step-box"><div class="step-circle">🛒</div><div class="step-lbl">Order</div></div>
+                <div class="step-connector"></div>
+                <div class="step-box"><div class="step-circle">🔥</div><div class="step-lbl">Kitchen</div></div>
+                <div class="step-connector"></div>
+                <div class="step-box"><div class="step-circle">😊</div><div class="step-lbl">Enjoy</div></div>
+            </div>
+            <div class="tech-row">
+                <span class="tech-chip">Node.js</span><span class="tech-chip">Express</span><span class="tech-chip">MySQL</span><span class="tech-chip">Socket.io</span><span class="tech-chip">HTML/CSS/JS</span><span class="tech-chip">JWT Auth</span><span class="tech-chip">Multer</span><span class="tech-chip">QRCode.js</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- G8 CTA -->
+    <div class="g-card g8">
+        <div class="cta-wrap">
+            <div><div class="cta-title">Ready to experience it?</div><div class="cta-sub">Open the live demo and see the full ordering flow right now!</div></div>
+            <div class="cta-btns">
+                <a href="/order?table=1&restaurant=1" class="cta-btn-w">📱 Customer Menu</a>
+                <a href="/kitchen" class="cta-btn-o">🍳 Kitchen View</a>
+                <a href="/admin" class="cta-btn-o">⚙️ Admin Panel</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+</div>
+
+<footer>Built with ❤️ by <strong>Sandip KC</strong> — BIT 7th Semester — Phoenix College of Management, Kathmandu — 2026</footer>
+
+</body>
+</html>

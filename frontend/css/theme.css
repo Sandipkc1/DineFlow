@@ -1,0 +1,673 @@
+/*
+ * =============================================================
+ *  Theme System — QR Food Ordering
+ *
+ *  Design Tokens
+ *  ─────────────────────────────────────────────────────────────
+ *  Light palette:
+ *    bg         #F0F4FF   soft periwinkle-white
+ *    surface    #FFFFFF   cards / panels
+ *    surface-2  #EEF1FB   inputs / chips / secondary bg
+ *    surface-3  #E4E9F7   pressed / badge bg
+ *    text-1     #1A1C2E   deep navy — readable, branded
+ *    text-2     #6B6F8A   secondary / muted
+ *    text-3     #9498B0   very muted / captions
+ *    border     #D0D6EF   default border
+ *    border-sub #E8ECFA   subtle dividers
+ *    accent     #FF3B3B   red (unchanged)
+ *
+ *  Dark palette (order.html only):
+ *    bg         #0C0C1A
+ *    surface    #181828
+ *    surface-2  #1F1F32
+ *    text-1     #EAEAF5
+ *    text-2     #8888A8
+ *    text-3     #6868 88   → #686888
+ *    border     rgba(255,255,255,0.09)
+ * =============================================================
+ */
+
+/* ── 0. Smooth toggle transition ─────────────────────────────── */
+html { transition: background-color 0.28s ease; }
+body,
+.topbar, nav, .nav, .card, .stat-card, .order-card,
+.qr-card, .login-box, .toast, .sheet, .mod-sheet,
+.menu-card, .cat-wrap, .history-toggle, .history-list,
+.table-wrap, .table-header,
+input, select, textarea, button {
+    transition:
+        background-color 0.22s ease,
+        border-color 0.22s ease,
+        color 0.18s ease,
+        box-shadow 0.22s ease !important;
+}
+
+/* ── 1. Toggle Button ──────────────────────────────────────────── */
+.theme-toggle {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.75);
+    font-size: 15px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-family: sans-serif;
+    line-height: 1;
+    vertical-align: middle;
+    /* own transition — not clobbered by bulk rule above */
+    transition: background 0.2s, border-color 0.2s, transform 0.25s !important;
+}
+.theme-toggle:hover {
+    background: rgba(255,255,255,0.16);
+    border-color: rgba(255,255,255,0.28);
+    transform: rotate(22deg) scale(1.06);
+}
+
+/* Light variant (applies when data-theme="light") */
+[data-theme="light"] .theme-toggle {
+    border-color: #C0C8E8;
+    background: #EEF1FB;
+    color: #5A5E7A;
+}
+[data-theme="light"] .theme-toggle:hover {
+    background: #E0E7FF;
+    border-color: #A0AACC;
+    color: #1A1C2E;
+    transform: rotate(22deg) scale(1.06);
+}
+
+/* Fixed position — for pages with no topbar (register) */
+.theme-toggle-fixed {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 9999;
+}
+
+
+/* ================================================================
+   LIGHT MODE — admin.html / kitchen.html / index.html
+   ================================================================ */
+
+/* 2. CSS Variable Overrides ───────────────────────────────────── */
+[data-theme="light"] {
+    --navy:   #F0F4FF;
+    --navy2:  #FFFFFF;
+    --navy3:  #E8ECFB;
+    --navy4:  #DDE3F5;
+    --text:   #1A1C2E;
+    --text2:  #6B6F8A;
+    --border: #D0D6EF;
+    --card:   #FFFFFF;
+}
+
+/* 3. Body ─────────────────────────────────────────────────────── */
+[data-theme="light"] body:not(.order-page):not(.sa-page):not(.reg-page) {
+    background: #F0F4FF;
+    color: #1A1C2E;
+}
+/* Soften the decorative radial bg glows */
+[data-theme="light"] body:not(.order-page):not(.sa-page):not(.reg-page)::before {
+    background:
+        radial-gradient(ellipse 60% 50% at 10% 10%, rgba(255,59,59,0.04) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 90% 90%, rgba(59,130,246,0.04) 0%, transparent 60%) !important;
+    opacity: 1;
+}
+
+/* 4. Topbar — admin + kitchen ─────────────────────────────────── */
+[data-theme="light"] .topbar {
+    background: rgba(255,255,255,0.98) !important;
+    border-bottom: 1px solid #D0D6EF !important;
+    box-shadow: 0 2px 20px rgba(26,28,46,0.07) !important;
+}
+[data-theme="light"] .topbar-name  { color: #1A1C2E !important; }
+[data-theme="light"] .topbar-sub   { color: #9498B0 !important; }
+[data-theme="light"] .clock        { color: #9498B0 !important; }
+[data-theme="light"] .admin-chip {
+    background: rgba(255,59,59,0.07) !important;
+    border-color: rgba(255,59,59,0.18) !important;
+    /* text color (red) stays */
+}
+[data-theme="light"] .live-badge {
+    background: rgba(34,197,94,0.09) !important;
+    border-color: rgba(34,197,94,0.22) !important;
+    /* text color (green) stays */
+}
+[data-theme="light"] .sound-btn {
+    background: #EEF1FB !important;
+    border-color: #C0C8E8 !important;
+    color: #6B6F8A !important;
+}
+[data-theme="light"] .sound-btn.on {
+    background: rgba(34,197,94,0.1) !important;
+    border-color: rgba(34,197,94,0.22) !important;
+    color: #16A34A !important;
+}
+[data-theme="light"] .logout-btn {
+    background: #EEF1FB !important;
+    border-color: #C0C8E8 !important;
+    color: #6B6F8A !important;
+}
+[data-theme="light"] .logout-btn:hover {
+    background: rgba(255,59,59,0.07) !important;
+    border-color: rgba(255,59,59,0.25) !important;
+    color: #E02020 !important;
+}
+
+/* 5. Nav tabs — admin ─────────────────────────────────────────── */
+[data-theme="light"] .nav {
+    background: #F7F9FF !important;
+    border-bottom: 1px solid #D0D6EF !important;
+}
+[data-theme="light"] .nav-btn { color: #9498B0 !important; }
+[data-theme="light"] .nav-btn:hover:not(.active) {
+    background: #EEF1FB !important;
+    color: #1A1C2E !important;
+}
+
+/* 6. Top nav — index.html ─────────────────────────────────────── */
+[data-theme="light"] nav {
+    background: rgba(255,255,255,0.97) !important;
+    border-bottom: 1px solid #D0D6EF !important;
+    box-shadow: 0 2px 16px rgba(26,28,46,0.07) !important;
+}
+[data-theme="light"] .nav-name { color: #1A1C2E !important; }
+[data-theme="light"] .nav-link { color: #6B6F8A !important; }
+[data-theme="light"] .nav-link:hover {
+    color: #1A1C2E !important;
+    background: #EEF1FB !important;
+}
+
+/* 7. Cards ────────────────────────────────────────────────────── */
+[data-theme="light"] .card {
+    background: #FFFFFF !important;
+    border-color: #D0D6EF !important;
+    box-shadow: 0 1px 4px rgba(26,28,46,0.06), 0 4px 16px rgba(26,28,46,0.04) !important;
+}
+[data-theme="light"] .card:hover {
+    border-color: #B8C2E0 !important;
+    box-shadow: 0 4px 16px rgba(26,28,46,0.09) !important;
+}
+[data-theme="light"] .card-hdr    { border-bottom-color: #E8ECFA !important; }
+[data-theme="light"] .card-title  { color: #1A1C2E !important; }
+[data-theme="light"] .card-sub    { color: #9498B0 !important; }
+
+[data-theme="light"] .stat-card {
+    background: #FFFFFF !important;
+    border-color: #D0D6EF !important;
+    box-shadow: 0 1px 4px rgba(26,28,46,0.06), 0 4px 16px rgba(26,28,46,0.04) !important;
+}
+[data-theme="light"] .stat-card:hover {
+    border-color: #B8C2E0 !important;
+    box-shadow: 0 6px 24px rgba(26,28,46,0.1) !important;
+}
+[data-theme="light"] .stat-l,
+[data-theme="light"] .stat-lbl,
+[data-theme="light"] .stat-label { color: #9498B0 !important; }
+
+[data-theme="light"] .qr-card {
+    background: #FFFFFF !important;
+    border-color: #D0D6EF !important;
+    box-shadow: 0 2px 12px rgba(26,28,46,0.06) !important;
+}
+[data-theme="light"] .qr-card:hover {
+    border-color: #B8C2E0 !important;
+    box-shadow: 0 8px 28px rgba(26,28,46,0.1) !important;
+}
+[data-theme="light"] .qr-card h3 { color: #1A1C2E !important; }
+
+/* 8. Table ────────────────────────────────────────────────────── */
+[data-theme="light"] .tbl-wrap { border-color: #D0D6EF !important; }
+[data-theme="light"] thead th {
+    background: #F2F5FF !important;
+    color: #8888A8 !important;
+    border-bottom-color: #D8DEF0 !important;
+}
+[data-theme="light"] tbody td {
+    color: #2C3060 !important;
+    border-bottom-color: #EEF0FA !important;
+}
+[data-theme="light"] tbody tr:hover td { background: #F5F7FF !important; }
+
+/* 9. Form inputs ──────────────────────────────────────────────── */
+[data-theme="light"] .fg label { color: #8888A8 !important; }
+[data-theme="light"] .fg input,
+[data-theme="light"] .fg select,
+[data-theme="light"] .fg textarea {
+    background: #EEF1FB !important;
+    border-color: #C0C8E8 !important;
+    color: #1A1C2E !important;
+}
+[data-theme="light"] .fg input::placeholder,
+[data-theme="light"] .fg textarea::placeholder { color: #A8AECC !important; }
+[data-theme="light"] .fg input:focus,
+[data-theme="light"] .fg select:focus,
+[data-theme="light"] .fg textarea:focus {
+    border-color: #FF3B3B !important;
+    background: #FFF3F3 !important;
+    box-shadow: 0 0 0 3px rgba(255,59,59,0.09) !important;
+}
+[data-theme="light"] .fg select option {
+    background: #FFFFFF !important;
+    color: #1A1C2E !important;
+}
+
+/* 10. Login box — admin ───────────────────────────────────────── */
+[data-theme="light"] .login-box {
+    background: #FFFFFF !important;
+    border-color: #D0D6EF !important;
+    box-shadow: 0 24px 64px rgba(26,28,46,0.1), 0 0 0 1px #E8ECFA !important;
+}
+[data-theme="light"] .login-title { color: #1A1C2E !important; }
+[data-theme="light"] .login-sub   { color: #9498B0 !important; }
+[data-theme="light"] .login-link  { color: #9498B0 !important; }
+[data-theme="light"] .login-box input {
+    background: #EEF1FB !important;
+    border-color: #C0C8E8 !important;
+    color: #1A1C2E !important;
+}
+[data-theme="light"] .login-box input::placeholder { color: #A8AECC !important; }
+[data-theme="light"] .login-box input:focus {
+    border-color: rgba(255,59,59,0.5) !important;
+    background: #FFF3F3 !important;
+}
+
+/* 11. Menu & Category rows — admin ───────────────────────────── */
+[data-theme="light"] .menu-row    { border-bottom-color: #EEF0FA !important; }
+[data-theme="light"] .menu-name   { color: #1A1C2E !important; }
+[data-theme="light"] .menu-img    { background: #EEF1FB !important; border-color: #D0D6EF !important; }
+[data-theme="light"] .menu-ph     { background: rgba(255,59,59,0.06) !important; border-color: rgba(255,59,59,0.12) !important; }
+[data-theme="light"] .cat-row     { border-bottom-color: #EEF0FA !important; }
+[data-theme="light"] .cat-name    { color: #1A1C2E !important; }
+
+/* 12. Kitchen — order cards ──────────────────────────────────── */
+[data-theme="light"] .order-card {
+    background: #FFFFFF !important;
+    border-color: #D0D6EF !important;
+    box-shadow: 0 2px 10px rgba(26,28,46,0.07) !important;
+}
+[data-theme="light"] .order-card:hover {
+    box-shadow: 0 8px 28px rgba(26,28,46,0.11) !important;
+}
+[data-theme="light"] .order-card.pending   { box-shadow: 0 2px 10px rgba(26,28,46,0.07), inset 3px 0 0 #FF3B3B !important; }
+[data-theme="light"] .order-card.preparing { box-shadow: 0 2px 10px rgba(26,28,46,0.07), inset 3px 0 0 #F59E0B !important; }
+[data-theme="light"] .order-card.ready     { box-shadow: 0 2px 10px rgba(26,28,46,0.07), inset 3px 0 0 #22C55E !important; }
+
+[data-theme="light"] .o-head   { border-bottom-color: #EEF0FA !important; }
+[data-theme="light"] .o-id     { color: #1A1C2E !important; }
+[data-theme="light"] .o-table  { background: #EEF1FB !important; color: #6B6F8A !important; }
+[data-theme="light"] .o-items  { border-bottom-color: #EEF0FA !important; }
+[data-theme="light"] .o-item   { border-bottom-color: #F3F5FF !important; }
+[data-theme="light"] .o-item-name { color: #2C3060 !important; }
+[data-theme="light"] .o-item-qty  { background: #EEF1FB !important; color: #6B6F8A !important; }
+[data-theme="light"] .o-total  { color: #1A1C2E !important; }
+[data-theme="light"] .o-pay,
+[data-theme="light"] .o-time   { color: #9498B0 !important; }
+[data-theme="light"] .o-print {
+    background: #EEF1FB !important;
+    border-color: #C0C8E8 !important;
+    color: #6B6F8A !important;
+}
+[data-theme="light"] .o-print:hover {
+    background: #E0E7FF !important;
+    border-color: #A0AACC !important;
+    color: #1A1C2E !important;
+}
+[data-theme="light"] .empty-state {
+    background: #F5F7FF !important;
+    border-color: #D0D6EF !important;
+}
+[data-theme="light"] .empty-title { color: #9498B0 !important; }
+[data-theme="light"] .empty-sub   { color: #B8BCD8 !important; }
+[data-theme="light"] .sec-title   { color: #9498B0 !important; }
+[data-theme="light"] .sec-title::after { background: #D0D6EF !important; }
+
+/* 13. Toast ───────────────────────────────────────────────────── */
+[data-theme="light"] .toast {
+    background: #FFFFFF !important;
+    border-color: rgba(34,197,94,0.3) !important;
+    box-shadow: 0 16px 48px rgba(26,28,46,0.13), 0 0 0 1px rgba(34,197,94,0.12) !important;
+}
+[data-theme="light"] .toast-title { color: #1A1C2E !important; }
+[data-theme="light"] .toast-sub   { color: #9498B0 !important; }
+
+/* 14. index.html bento grid ──────────────────────────────────── */
+[data-theme="light"] .g-card {
+    background: #FFFFFF !important;
+    border-color: #D0D6EF !important;
+    box-shadow: 0 2px 12px rgba(26,28,46,0.06) !important;
+}
+[data-theme="light"] .g-card:hover {
+    box-shadow: 0 8px 32px rgba(26,28,46,0.1) !important;
+}
+/* Each bento card gets a tinted pastel background */
+[data-theme="light"] .g1 { background: linear-gradient(145deg,#F0ECFF,#E9E3FF) !important; }
+[data-theme="light"] .g2 { background: linear-gradient(145deg,#FFF2F2,#FFE8E8) !important; }
+[data-theme="light"] .g3 { background: linear-gradient(145deg,#EDFFF5,#E0FFEC) !important; }
+[data-theme="light"] .g4 { background: linear-gradient(145deg,#EDF6FF,#E0EEFF) !important; }
+[data-theme="light"] .g5 { background: linear-gradient(145deg,#FFF8ED,#FFF0D8) !important; }
+[data-theme="light"] .g6 { background: linear-gradient(145deg,#F5EEFF,#EDE4FF) !important; }
+[data-theme="light"] .g7 { background: linear-gradient(145deg,#EDF5FF,#E0ECFF) !important; }
+
+[data-theme="light"] .g1 h2   { color: #1A1C2E !important; }
+[data-theme="light"] .g1 p    { color: #6B6F8A !important; }
+[data-theme="light"] .g2 p    { color: #6B6F8A !important; }
+[data-theme="light"] .hero-sub { color: #6B6F8A !important; }
+[data-theme="light"] .hero-sub strong { color: #1A1C2E !important; }
+
+[data-theme="light"] .p-shell  { background: #DEDAF0 !important; }
+[data-theme="light"] .p-screen { background: #FFFFFF !important; }
+[data-theme="light"] .p-cats   { border-bottom-color: #E8ECFA !important; }
+[data-theme="light"] .p-cat.inactive { background: #EEF1FB !important; color: #8888A8 !important; }
+[data-theme="light"] .p-item   { background: #F3F5FF !important; border-color: #E4E9F7 !important; }
+[data-theme="light"] .p-item-n { color: #1A1C2E !important; }
+[data-theme="light"] .p-item-d { color: #9498B0 !important; }
+
+[data-theme="light"] .order-mini-item { background: #F3F5FF !important; border-color: #E4E9F7 !important; }
+[data-theme="light"] .omi-title  { color: #2C3060 !important; }
+[data-theme="light"] .omi-sub    { color: #9498B0 !important; }
+[data-theme="light"] .mini-stat  { background: #F3F5FF !important; border-color: #E4E9F7 !important; }
+[data-theme="light"] .mini-stat-l{ color: #9498B0 !important; }
+[data-theme="light"] .feat-item  { background: #F3F5FF !important; }
+[data-theme="light"] .feat-text  { color: #2C3060 !important; }
+[data-theme="light"] .pay-row    { background: #F3F5FF !important; border-color: #E4E9F7 !important; }
+
+[data-theme="light"] .btn-ghost {
+    background: #EEF1FB !important;
+    border-color: #C0C8E8 !important;
+    color: #2C3060 !important;
+}
+[data-theme="light"] .btn-ghost:hover {
+    background: #E0E7FF !important;
+    border-color: #A0AACC !important;
+    color: #1A1C2E !important;
+}
+
+
+/* ================================================================
+   DARK MODE — order.html  (body.order-page)
+   ================================================================ */
+[data-theme="dark"] body.order-page {
+    background: #0C0C1A;
+    color: #EAEAF5;
+}
+
+/* Header */
+[data-theme="dark"] body.order-page .header {
+    background: linear-gradient(135deg, #1C0808 0%, #2C0E0E 100%);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.55);
+}
+
+/* Order history banner */
+[data-theme="dark"] body.order-page .history-toggle {
+    background: #181828;
+    border-color: rgba(231,76,60,0.25);
+    color: #B8B8D0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+[data-theme="dark"] body.order-page .history-toggle span { color: #E74C3C; }
+[data-theme="dark"] body.order-page .history-list {
+    background: #131320;
+    border-color: rgba(255,255,255,0.08);
+}
+[data-theme="dark"] body.order-page .history-item {
+    border-bottom-color: rgba(255,255,255,0.05);
+    color: #9898B8;
+}
+[data-theme="dark"] body.order-page .hi-id { color: #E74C3C; }
+
+/* Category tabs */
+[data-theme="dark"] body.order-page .cat-wrap {
+    background: #131320;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.45);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+[data-theme="dark"] body.order-page .cat-tab {
+    background: rgba(255,255,255,0.06);
+    color: #8080A0;
+}
+[data-theme="dark"] body.order-page .cat-tab:hover {
+    background: rgba(255,255,255,0.1);
+    color: #EAEAF5;
+}
+[data-theme="dark"] body.order-page .cat-tab.active {
+    background: #E74C3C;
+    color: #FFFFFF;
+    box-shadow: 0 4px 14px rgba(231,76,60,0.4);
+}
+
+/* Menu cards */
+[data-theme="dark"] body.order-page .menu-card {
+    background: #181828;
+    border-color: rgba(255,255,255,0.07);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.35);
+}
+[data-theme="dark"] body.order-page .food-name     { color: #EAEAF5; }
+[data-theme="dark"] body.order-page .food-desc     { color: #686888; }
+[data-theme="dark"] body.order-page .food-placeholder {
+    background: linear-gradient(135deg, #1A1018, #28181A);
+}
+[data-theme="dark"] body.order-page .cat-title     { color: #EAEAF5; }
+[data-theme="dark"] body.order-page .cat-count     { color: #686888; }
+[data-theme="dark"] body.order-page .mod-tag {
+    background: rgba(231,76,60,0.14);
+    border-color: rgba(231,76,60,0.3);
+    color: #EE9090;
+}
+
+/* Bottom sheets */
+[data-theme="dark"] body.order-page .sheet,
+[data-theme="dark"] body.order-page .mod-sheet {
+    background: #131320;
+    border-top: 1px solid rgba(255,255,255,0.07);
+}
+[data-theme="dark"] body.order-page .sheet-handle,
+[data-theme="dark"] body.order-page .mod-handle { background: rgba(255,255,255,0.2); }
+[data-theme="dark"] body.order-page .sheet-title,
+[data-theme="dark"] body.order-page .mod-title {
+    color: #EAEAF5;
+    border-bottom-color: rgba(255,255,255,0.08);
+}
+[data-theme="dark"] body.order-page .mod-group-name,
+[data-theme="dark"] body.order-page .mod-note-label { color: #A8A8C8; }
+[data-theme="dark"] body.order-page .mod-opt {
+    background: rgba(255,255,255,0.06);
+    border-color: rgba(255,255,255,0.14);
+    color: #9898B8;
+}
+[data-theme="dark"] body.order-page .mod-opt:hover {
+    border-color: rgba(255,255,255,0.28);
+    color: #EAEAF5;
+}
+[data-theme="dark"] body.order-page .mod-opt.selected {
+    border-color: #E74C3C;
+    background: rgba(231,76,60,0.15);
+    color: #EE9090;
+}
+[data-theme="dark"] body.order-page .mod-note {
+    background: rgba(255,255,255,0.06);
+    border-color: rgba(255,255,255,0.12);
+    color: #EAEAF5;
+}
+[data-theme="dark"] body.order-page .mod-note:focus {
+    border-color: #E74C3C;
+    background: rgba(231,76,60,0.07);
+    outline: none;
+}
+
+/* Cart sheet items */
+[data-theme="dark"] body.order-page .cart-item,
+[data-theme="dark"] body.order-page .order-summary-item {
+    border-bottom-color: rgba(255,255,255,0.06);
+    color: #A8A8C8;
+}
+[data-theme="dark"] body.order-page .total-box,
+[data-theme="dark"] body.order-page .total-row {
+    border-top-color: rgba(255,255,255,0.08);
+    color: #EAEAF5;
+}
+[data-theme="dark"] body.order-page .pay-opt {
+    background: rgba(255,255,255,0.05);
+    border-color: rgba(255,255,255,0.12);
+    color: #9898B8;
+}
+[data-theme="dark"] body.order-page .pay-opt.selected {
+    background: rgba(231,76,60,0.13);
+    border-color: #E74C3C;
+    color: #EE9090;
+}
+[data-theme="dark"] body.order-page input[type="email"],
+[data-theme="dark"] body.order-page input[type="text"],
+[data-theme="dark"] body.order-page textarea {
+    background: rgba(255,255,255,0.06);
+    border-color: rgba(255,255,255,0.12);
+    color: #EAEAF5;
+}
+[data-theme="dark"] body.order-page input::placeholder,
+[data-theme="dark"] body.order-page textarea::placeholder {
+    color: rgba(255,255,255,0.28);
+}
+[data-theme="dark"] body.order-page .overlay {
+    background: rgba(0,0,0,0.72);
+}
+
+
+/* ================================================================
+   LIGHT MODE — superadmin.html  (body.sa-page)
+   ================================================================ */
+[data-theme="light"] body.sa-page {
+    background: #F0F4FF;
+    color: #1A1C2E;
+}
+
+/* Login page */
+[data-theme="light"] body.sa-page .login-page {
+    background: linear-gradient(135deg, #EBF0FF, #F0F4FF);
+}
+[data-theme="light"] body.sa-page .login-box {
+    background: #FFFFFF;
+    border-color: rgba(231,76,60,0.35);
+    box-shadow: 0 0 0 1px rgba(231,76,60,0.1), 0 24px 60px rgba(26,28,46,0.1);
+}
+[data-theme="light"] body.sa-page .login-box .sub { color: #9498B0; }
+[data-theme="light"] body.sa-page .login-box input {
+    background: #EEF1FB;
+    border-color: #C0C8E8;
+    color: #1A1C2E;
+}
+[data-theme="light"] body.sa-page .login-box input:focus {
+    border-color: #E74C3C;
+    background: #FFF3F3;
+}
+
+/* Topbar */
+[data-theme="light"] body.sa-page .topbar {
+    background: #FFFFFF;
+    border-bottom: 2px solid rgba(231,76,60,0.28);
+    box-shadow: 0 2px 16px rgba(26,28,46,0.07);
+}
+[data-theme="light"] body.sa-page .topbar .sub-text { color: #9498B0; }
+[data-theme="light"] body.sa-page .logout-btn {
+    background: #EEF1FB;
+    border-color: #C0C8E8;
+    color: #6B6F8A;
+}
+[data-theme="light"] body.sa-page .logout-btn:hover {
+    border-color: #E74C3C;
+    color: #E74C3C;
+    background: rgba(231,76,60,0.06);
+}
+
+/* Nav */
+[data-theme="light"] body.sa-page .nav {
+    background: #F7F9FF;
+    border-bottom: 1px solid #D0D6EF;
+}
+[data-theme="light"] body.sa-page .nav-btn       { color: #9498B0; }
+[data-theme="light"] body.sa-page .nav-btn.active { background: #E74C3C; color: #FFFFFF; }
+[data-theme="light"] body.sa-page .nav-btn:hover:not(.active) {
+    background: #EEF1FB;
+    color: #1A1C2E;
+}
+
+/* Stat cards */
+[data-theme="light"] body.sa-page .stat-card {
+    background: #FFFFFF;
+    border-color: #D0D6EF;
+    box-shadow: 0 2px 12px rgba(26,28,46,0.06);
+}
+[data-theme="light"] body.sa-page .stat-card .label { color: #9498B0; }
+
+/* Table */
+[data-theme="light"] body.sa-page .table-wrap {
+    background: #FFFFFF;
+    border-color: #D0D6EF;
+    box-shadow: 0 2px 12px rgba(26,28,46,0.05);
+}
+[data-theme="light"] body.sa-page .table-header  { border-bottom-color: #E8ECFA; }
+[data-theme="light"] body.sa-page .table-header h3  { color: #1A1C2E; }
+[data-theme="light"] body.sa-page .table-header span{ color: #9498B0; }
+[data-theme="light"] body.sa-page th {
+    background: #F2F5FF;
+    color: #8888A8;
+    border-bottom-color: #D8DEF0;
+}
+[data-theme="light"] body.sa-page td {
+    color: #2C3060;
+    border-bottom-color: #EEF0FA;
+}
+[data-theme="light"] body.sa-page tr:hover td { background: #F5F7FF; }
+
+/* Inputs */
+[data-theme="light"] body.sa-page input,
+[data-theme="light"] body.sa-page select,
+[data-theme="light"] body.sa-page textarea {
+    background: #EEF1FB;
+    border-color: #C0C8E8;
+    color: #1A1C2E;
+}
+[data-theme="light"] body.sa-page input:focus,
+[data-theme="light"] body.sa-page select:focus {
+    border-color: #E74C3C;
+    background: #FFF3F3;
+}
+
+
+/* ================================================================
+   LIGHT MODE — register.html  (body.reg-page)
+   ================================================================ */
+[data-theme="light"] body.reg-page {
+    background: linear-gradient(135deg, #EBF0FF 0%, #F0F4FF 50%, #EAF0FF 100%);
+}
+[data-theme="light"] body.reg-page .brand p { color: #6B6F8A; }
+[data-theme="light"] body.reg-page .card {
+    background: #FFFFFF;
+    border-color: #D0D6EF;
+    box-shadow: 0 24px 64px rgba(26,28,46,0.11), 0 0 0 1px #E8ECFA;
+}
+[data-theme="light"] body.reg-page .tabs        { background: #EEF1FB; }
+[data-theme="light"] body.reg-page .tab-btn     { color: #9498B0; }
+[data-theme="light"] body.reg-page .tab-btn.active {
+    background: #E74C3C;
+    color: #FFFFFF;
+    box-shadow: 0 4px 14px rgba(231,76,60,0.3);
+}
+[data-theme="light"] body.reg-page input,
+[data-theme="light"] body.reg-page select {
+    background: #EEF1FB !important;
+    border-color: #C0C8E8 !important;
+    color: #1A1C2E !important;
+}
+[data-theme="light"] body.reg-page input:focus,
+[data-theme="light"] body.reg-page select:focus {
+    border-color: #E74C3C !important;
+    background: #FFF3F3 !important;
+    outline: none;
+}
+[data-theme="light"] body.reg-page input::placeholder { color: #A8AECC !important; }
+[data-theme="light"] body.reg-page .step-line { background: #D0D6EF; }

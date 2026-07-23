@@ -1,0 +1,706 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MenuSathi — Register Your Restaurant</title>
+    <script src="/js/theme.js"></script>
+    <link rel="stylesheet" href="/css/theme.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 520px;
+        }
+
+        /* ── HEADER ── */
+        .brand {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .brand .logo { font-size: 52px; margin-bottom: 8px; }
+        .brand h1 {
+            font-size: 32px; font-weight: 800;
+            color: #e74c3c; letter-spacing: -0.5px;
+        }
+        .brand p { font-size: 14px; color: #888; margin-top: 4px; }
+
+        /* ── CARD ── */
+        .card {
+            background: #16213e;
+            border-radius: 20px;
+            padding: 32px;
+            border: 1px solid #2a2a4a;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        /* ── TABS ── */
+        .tabs {
+            display: flex;
+            background: #0f0f1a;
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 28px;
+            gap: 4px;
+        }
+        .tab-btn {
+            flex: 1; padding: 11px;
+            border: none; border-radius: 10px;
+            cursor: pointer; font-size: 14px; font-weight: 700;
+            background: transparent; color: #666;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: #e74c3c; color: white;
+            box-shadow: 0 4px 12px rgba(231,76,60,0.3);
+        }
+
+        /* ── FORM PANEL ── */
+        .form-panel { display: none; }
+        .form-panel.active { display: block; }
+
+        /* ── STEP INDICATOR ── */
+        .steps {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            gap: 0;
+        }
+        .step-dot {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            background: #0f0f1a;
+            border: 2px solid #2a2a4a;
+            color: #555;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; font-weight: 700;
+            transition: all 0.3s;
+        }
+        .step-dot.active {
+            background: #e74c3c; border-color: #e74c3c;
+            color: white; box-shadow: 0 0 12px rgba(231,76,60,0.4);
+        }
+        .step-dot.done {
+            background: #27ae60; border-color: #27ae60; color: white;
+        }
+        .step-line {
+            width: 60px; height: 2px;
+            background: #2a2a4a; transition: all 0.3s;
+        }
+        .step-line.done { background: #27ae60; }
+        .step-label {
+            font-size: 10px; color: #555; text-align: center;
+            margin-top: 4px; position: absolute;
+        }
+
+        /* ── FORM STEPS ── */
+        .reg-step { display: none; }
+        .reg-step.active { display: block; }
+
+        .step-title {
+            font-size: 18px; font-weight: 700;
+            margin-bottom: 6px; color: white;
+        }
+        .step-subtitle {
+            font-size: 13px; color: #666; margin-bottom: 20px;
+        }
+
+        /* ── INPUTS ── */
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block; font-size: 12px;
+            color: #888; margin-bottom: 5px; font-weight: 600;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%; padding: 12px 14px;
+            background: #0f0f1a; border: 1px solid #2a2a4a;
+            border-radius: 10px; color: white; font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none; border-color: #e74c3c;
+        }
+        .form-group textarea { height: 80px; resize: none; }
+        .form-group select option { background: #16213e; }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        /* ── LOGO UPLOAD ── */
+        .logo-upload {
+            border: 2px dashed #2a2a4a; border-radius: 12px;
+            padding: 24px; text-align: center; cursor: pointer;
+            transition: all 0.2s; position: relative;
+        }
+        .logo-upload:hover { border-color: #e74c3c; background: rgba(231,76,60,0.05); }
+        .logo-upload input { position: absolute; opacity: 0; width: 100%; height: 100%; top: 0; left: 0; cursor: pointer; }
+        .logo-upload .upload-icon { font-size: 32px; margin-bottom: 8px; }
+        .logo-upload .upload-text { font-size: 13px; color: #888; }
+        .logo-upload .upload-hint { font-size: 11px; color: #555; margin-top: 4px; }
+        .logo-preview {
+            display: none; margin-top: 12px;
+        }
+        .logo-preview img {
+            width: 80px; height: 80px; border-radius: 50%;
+            object-fit: cover; border: 3px solid #e74c3c;
+        }
+
+        /* ── PLAN CARDS ── */
+        .plan-cards {
+            display: flex; gap: 10px; margin-bottom: 4px;
+        }
+        .plan-card {
+            flex: 1; padding: 14px 10px; border-radius: 12px;
+            border: 2px solid #2a2a4a; cursor: pointer;
+            text-align: center; transition: all 0.2s;
+            background: #0f0f1a;
+        }
+        .plan-card:hover { border-color: #e74c3c; }
+        .plan-card.selected { border-color: #e74c3c; background: rgba(231,76,60,0.1); }
+        .plan-card .plan-name { font-size: 13px; font-weight: 700; color: white; margin-bottom: 4px; }
+        .plan-card .plan-price { font-size: 16px; font-weight: 800; color: #e74c3c; margin-bottom: 4px; }
+        .plan-card .plan-desc { font-size: 10px; color: #666; }
+        .plan-card .plan-badge {
+            font-size: 9px; padding: 2px 8px; border-radius: 10px;
+            display: inline-block; margin-bottom: 6px;
+        }
+        .badge-blue { background: rgba(52,152,219,0.2); color: #3498db; }
+        .badge-purple { background: rgba(155,89,182,0.2); color: #9b59b6; }
+        .badge-teal { background: rgba(26,188,156,0.2); color: #1abc9c; }
+        input[name="plan"] { display: none; }
+
+        /* ── TABLE SELECTOR ── */
+        .table-selector {
+            display: flex; align-items: center;
+            gap: 14px; margin-top: 4px;
+        }
+        .table-btn {
+            width: 36px; height: 36px; border-radius: 50%;
+            border: 2px solid #2a2a4a; background: #0f0f1a;
+            color: white; font-size: 18px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+        }
+        .table-btn:hover { border-color: #e74c3c; color: #e74c3c; }
+        .table-count {
+            font-size: 28px; font-weight: 800;
+            color: #e74c3c; min-width: 40px; text-align: center;
+        }
+        .table-label { font-size: 13px; color: #888; }
+
+        /* ── BUTTONS ── */
+        .btn-next {
+            width: 100%; padding: 14px;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white; border: none; border-radius: 12px;
+            font-size: 15px; font-weight: 700; cursor: pointer;
+            margin-top: 8px; transition: transform 0.2s;
+        }
+        .btn-next:hover { transform: translateY(-1px); }
+        .btn-back {
+            width: 100%; padding: 12px;
+            background: transparent; color: #888;
+            border: 1px solid #2a2a4a; border-radius: 12px;
+            font-size: 14px; cursor: pointer; margin-top: 8px;
+        }
+        .btn-back:hover { border-color: #555; color: #aaa; }
+
+        /* ── LOGIN FORM ── */
+        .login-form .form-group { margin-bottom: 16px; }
+
+        /* ── ERROR / SUCCESS ── */
+        .error-box {
+            background: rgba(231,76,60,0.1); border: 1px solid rgba(231,76,60,0.3);
+            border-radius: 8px; padding: 10px 14px;
+            color: #e74c3c; font-size: 13px; margin-bottom: 14px;
+            display: none;
+        }
+        .success-box {
+            background: rgba(39,174,96,0.1); border: 1px solid rgba(39,174,96,0.3);
+            border-radius: 8px; padding: 10px 14px;
+            color: #27ae60; font-size: 13px; margin-bottom: 14px;
+            display: none;
+        }
+
+        /* ── SUCCESS PAGE ── */
+        .success-page {
+            display: none; text-align: center; padding: 20px 0;
+        }
+        .success-page .big-icon { font-size: 72px; margin-bottom: 16px; }
+        .success-page h2 { font-size: 24px; font-weight: 800; color: white; margin-bottom: 8px; }
+        .success-page p { font-size: 14px; color: #888; margin-bottom: 8px; line-height: 1.6; }
+        .success-page .highlight { color: #e74c3c; font-weight: 700; }
+        .timeline {
+            background: #0f0f1a; border-radius: 12px;
+            padding: 16px; margin: 20px 0; text-align: left;
+        }
+        .timeline-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 8px 0; border-bottom: 1px solid #1a1a2e;
+        }
+        .timeline-item:last-child { border-bottom: none; }
+        .timeline-dot {
+            width: 28px; height: 28px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; flex-shrink: 0;
+        }
+        .dot-done { background: rgba(39,174,96,0.2); color: #27ae60; }
+        .dot-pending { background: rgba(243,156,18,0.2); color: #f39c12; }
+        .dot-future { background: rgba(255,255,255,0.05); color: #555; }
+        .timeline-text { font-size: 13px; color: #aaa; }
+
+        /* ── PASSWORD TOGGLE ── */
+        .password-wrap { position: relative; }
+        .password-wrap input { padding-right: 44px; }
+        .show-pass {
+            position: absolute; right: 12px; top: 50%;
+            transform: translateY(-50%);
+            background: none; border: none; color: #666;
+            cursor: pointer; font-size: 16px; padding: 4px;
+        }
+
+        /* ── FOOTER ── */
+        .card-footer {
+            text-align: center; margin-top: 20px;
+            font-size: 12px; color: #555;
+        }
+        .card-footer a { color: #e74c3c; text-decoration: none; }
+
+        /* ── DIVIDER ── */
+        .divider {
+            display: flex; align-items: center; gap: 12px;
+            margin: 16px 0; color: #333; font-size: 12px;
+        }
+        .divider::before, .divider::after {
+            content: ''; flex: 1; height: 1px; background: #2a2a4a;
+        }
+    </style>
+</head>
+<body class="reg-page">
+
+<div class="container">
+
+    <!-- Brand Header -->
+    <div class="brand">
+        <div class="logo">☕</div>
+        <h1>MenuSathi</h1>
+        <p>Aafno Restaurant, Smart Banau</p>
+        <button class="theme-toggle theme-toggle-fixed" onclick="toggleTheme()" title="Toggle theme">☀️</button>
+    </div>
+
+    <div class="card">
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" id="tab-register" onclick="switchTab('register')">
+                🏪 Register Restaurant
+            </button>
+            <button class="tab-btn" id="tab-login" onclick="switchTab('login')">
+                🔐 Login
+            </button>
+        </div>
+
+        <!-- ══ REGISTER PANEL ══ -->
+        <div class="form-panel active" id="panel-register">
+
+            <!-- Step Indicators -->
+            <div class="steps">
+                <div class="step-dot active" id="dot-1">1</div>
+                <div class="step-line" id="line-1"></div>
+                <div class="step-dot" id="dot-2">2</div>
+                <div class="step-line" id="line-2"></div>
+                <div class="step-dot" id="dot-3">3</div>
+            </div>
+
+            <div class="error-box" id="reg-error"></div>
+            <div class="success-box" id="reg-success"></div>
+
+            <!-- Step 1: Business Info -->
+            <div class="reg-step active" id="step-1">
+                <div class="step-title">🏪 Business Information</div>
+                <div class="step-subtitle">Tell us about your restaurant</div>
+
+                <div class="form-group">
+                    <label>Restaurant / Cafe Name *</label>
+                    <input type="text" id="business_name" placeholder="e.g. Himalayan Cafe"/>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Owner Full Name *</label>
+                        <input type="text" id="owner_name" placeholder="Your full name"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number *</label>
+                        <input type="tel" id="phone" placeholder="98XXXXXXXX"/>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Business Address</label>
+                    <textarea id="address" placeholder="e.g. Thamel, Kathmandu, Nepal"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Restaurant Logo (optional)</label>
+                    <div class="logo-upload" id="logo-drop">
+                        <input type="file" id="logo-input" accept="image/*" onchange="previewLogo(this)"/>
+                        <div class="upload-icon">📷</div>
+                        <div class="upload-text">Click to upload your logo</div>
+                        <div class="upload-hint">JPG, PNG — Max 2MB</div>
+                    </div>
+                    <div class="logo-preview" id="logo-preview">
+                        <img id="logo-img" src="" alt="Logo Preview"/>
+                        <div style="font-size:12px;color:#27ae60;margin-top:6px;">✅ Logo selected!</div>
+                    </div>
+                </div>
+
+                <button class="btn-next" onclick="goToStep2()">Next — Account Setup →</button>
+            </div>
+
+            <!-- Step 2: Account + Tables -->
+            <div class="reg-step" id="step-2">
+                <div class="step-title">🔐 Account & Tables</div>
+                <div class="step-subtitle">Set up your login and table count</div>
+
+                <div class="form-group">
+                    <label>Email Address *</label>
+                    <input type="email" id="email" placeholder="you@restaurant.com"/>
+                </div>
+                <div class="form-group">
+                    <label>Password *</label>
+                    <div class="password-wrap">
+                        <input type="password" id="password" placeholder="Min 6 characters"/>
+                        <button class="show-pass" onclick="togglePass('password')" type="button">👁</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password *</label>
+                    <div class="password-wrap">
+                        <input type="password" id="confirm_password" placeholder="Re-enter password"/>
+                        <button class="show-pass" onclick="togglePass('confirm_password')" type="button">👁</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Number of Tables in your Restaurant</label>
+                    <div class="table-selector">
+                        <button class="table-btn" onclick="changeTable(-1)" type="button">−</button>
+                        <div class="table-count" id="table-display">5</div>
+                        <button class="table-btn" onclick="changeTable(1)" type="button">+</button>
+                        <div class="table-label">tables<br/><span style="font-size:11px;color:#555;">QR code per table</span></div>
+                    </div>
+                    <input type="hidden" id="num_tables" value="5"/>
+                </div>
+
+                <button class="btn-next" onclick="goToStep3()">Next — Choose Plan →</button>
+                <button class="btn-back" onclick="goToStep(1)">← Back</button>
+            </div>
+
+            <!-- Step 3: Plan Selection -->
+            <div class="reg-step" id="step-3">
+                <div class="step-title">💳 Choose Your Plan</div>
+                <div class="step-subtitle">Start with 14 days free trial — no payment needed!</div>
+
+                <div class="plan-cards">
+                    <div class="plan-card selected" onclick="selectPlan('starter', this)">
+                        <div class="plan-badge badge-blue">STARTER</div>
+                        <div class="plan-price">Rs.999</div>
+                        <div class="plan-desc">/month</div>
+                        <div style="margin-top:8px;font-size:10px;color:#666;">Up to 5 tables<br/>30 menu items<br/>Basic reports</div>
+                    </div>
+                    <div class="plan-card" onclick="selectPlan('growth', this)">
+                        <div class="plan-badge badge-purple">GROWTH</div>
+                        <div class="plan-price">Rs.1,999</div>
+                        <div class="plan-desc">/month</div>
+                        <div style="margin-top:8px;font-size:10px;color:#666;">Up to 15 tables<br/>100 menu items<br/>Inventory + Staff</div>
+                    </div>
+                    <div class="plan-card" onclick="selectPlan('pro', this)">
+                        <div class="plan-badge badge-teal">PRO</div>
+                        <div class="plan-price">Rs.2,999</div>
+                        <div class="plan-desc">/month</div>
+                        <div style="margin-top:8px;font-size:10px;color:#666;">Unlimited tables<br/>All features<br/>Priority support</div>
+                    </div>
+                </div>
+                <input type="hidden" id="selected_plan" value="starter"/>
+
+                <div style="background:rgba(39,174,96,0.1);border:1px solid rgba(39,174,96,0.2);border-radius:10px;padding:12px;margin:14px 0;font-size:13px;color:#27ae60;text-align:center;">
+                    🎉 <strong>14 days FREE trial</strong> — No payment needed to start!
+                </div>
+
+                <button class="btn-next" onclick="submitRegistration()">
+                    🚀 Register My Restaurant!
+                </button>
+                <button class="btn-back" onclick="goToStep(2)">← Back</button>
+            </div>
+
+            <!-- Success Page -->
+            <div class="success-page" id="reg-success-page">
+                <div class="big-icon">🎉</div>
+                <h2>Registration Successful!</h2>
+                <p>Your restaurant has been registered with <span class="highlight">MenuSathi</span>. Here is what happens next:</p>
+
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot dot-done">✅</div>
+                        <div class="timeline-text"><strong>Registration submitted</strong> — Your details are saved</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot dot-pending">⏳</div>
+                        <div class="timeline-text"><strong>Under review</strong> — MenuSathi team will review within 24 hours</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot dot-future">📧</div>
+                        <div class="timeline-text"><strong>Activation email</strong> — You will receive an email when approved</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot dot-future">🚀</div>
+                        <div class="timeline-text"><strong>Go live!</strong> — Setup menu, print QR codes, start taking orders</div>
+                    </div>
+                </div>
+
+                <p style="color:#666;font-size:13px;">Questions? Contact us on WhatsApp or email us at <span class="highlight">support@menusathi.com.np</span></p>
+
+                <button class="btn-next" onclick="switchTab('login')" style="margin-top:16px;">
+                    🔐 Login to Your Account
+                </button>
+            </div>
+
+        </div>
+
+        <!-- ══ LOGIN PANEL ══ -->
+        <div class="form-panel" id="panel-login">
+            <div class="login-form">
+                <div class="step-title">👋 Welcome Back!</div>
+                <div class="step-subtitle" style="margin-bottom:20px;">Login to your restaurant dashboard</div>
+
+                <div class="error-box" id="login-error"></div>
+
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="login-email" placeholder="you@restaurant.com"/>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="password-wrap">
+                        <input type="password" id="login-password" placeholder="Your password"/>
+                        <button class="show-pass" onclick="togglePass('login-password')" type="button">👁</button>
+                    </div>
+                </div>
+
+                <button class="btn-next" onclick="doLogin()">Login to Dashboard →</button>
+
+                <div class="divider">or</div>
+
+                <div style="text-align:center;">
+                    <a href="/admin" style="color:#e74c3c;font-size:13px;font-weight:600;">
+                        → Go to Admin Panel directly
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card-footer">
+        <p>By registering, you agree to MenuSathi's Terms of Service</p>
+        <p style="margin-top:6px;">© 2026 MenuSathi — Aafno Restaurant, Smart Banau</p>
+    </div>
+
+</div>
+
+<script>
+    var currentStep = 1;
+    var numTables = 5;
+    var selectedPlan = 'starter';
+
+    // ── TABS ──
+    function switchTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+        document.querySelectorAll('.form-panel').forEach(function(p) { p.classList.remove('active'); });
+        document.getElementById('tab-' + tab).classList.add('active');
+        document.getElementById('panel-' + tab).classList.add('active');
+        hideError();
+    }
+
+    // ── STEP NAVIGATION ──
+    function goToStep(n) {
+        document.querySelectorAll('.reg-step').forEach(function(s) { s.classList.remove('active'); });
+        document.getElementById('step-' + n).classList.add('active');
+        currentStep = n;
+        updateStepDots(n);
+        hideError();
+    }
+
+    function updateStepDots(current) {
+        for (var i = 1; i <= 3; i++) {
+            var dot = document.getElementById('dot-' + i);
+            dot.className = 'step-dot';
+            if (i < current) dot.classList.add('done');
+            else if (i === current) dot.classList.add('active');
+        }
+        for (var j = 1; j <= 2; j++) {
+            var line = document.getElementById('line-' + j);
+            line.className = 'step-line';
+            if (j < current) line.classList.add('done');
+        }
+    }
+
+    function goToStep2() {
+        var name = document.getElementById('business_name').value.trim();
+        var owner = document.getElementById('owner_name').value.trim();
+        var phone = document.getElementById('phone').value.trim();
+        if (!name) { showError('Please enter your restaurant name!'); return; }
+        if (!owner) { showError('Please enter owner name!'); return; }
+        if (!phone) { showError('Please enter phone number!'); return; }
+        goToStep(2);
+    }
+
+    function goToStep3() {
+        var email = document.getElementById('email').value.trim();
+        var password = document.getElementById('password').value;
+        var confirm = document.getElementById('confirm_password').value;
+        if (!email) { showError('Please enter your email!'); return; }
+        if (!email.includes('@')) { showError('Please enter a valid email!'); return; }
+        if (!password) { showError('Please enter a password!'); return; }
+        if (password.length < 6) { showError('Password must be at least 6 characters!'); return; }
+        if (password !== confirm) { showError('Passwords do not match!'); return; }
+        goToStep(3);
+    }
+
+    // ── TABLE COUNT ──
+    function changeTable(change) {
+        numTables = Math.max(1, Math.min(50, numTables + change));
+        document.getElementById('table-display').textContent = numTables;
+        document.getElementById('num_tables').value = numTables;
+    }
+
+    // ── PLAN SELECTION ──
+    function selectPlan(plan, el) {
+        document.querySelectorAll('.plan-card').forEach(function(c) { c.classList.remove('selected'); });
+        el.classList.add('selected');
+        selectedPlan = plan;
+        document.getElementById('selected_plan').value = plan;
+    }
+
+    // ── LOGO PREVIEW ──
+    function previewLogo(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('logo-img').src = e.target.result;
+                document.getElementById('logo-preview').style.display = 'block';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    // ── SUBMIT REGISTRATION ──
+    function submitRegistration() {
+        var btn = document.querySelector('#step-3 .btn-next');
+        btn.textContent = '⏳ Registering...';
+        btn.disabled = true;
+
+        var formData = new FormData();
+        formData.append('business_name', document.getElementById('business_name').value.trim());
+        formData.append('owner_name', document.getElementById('owner_name').value.trim());
+        formData.append('phone', document.getElementById('phone').value.trim());
+        formData.append('address', document.getElementById('address').value.trim());
+        formData.append('email', document.getElementById('email').value.trim());
+        formData.append('password', document.getElementById('password').value);
+        formData.append('num_tables', document.getElementById('num_tables').value);
+        formData.append('plan', document.getElementById('selected_plan').value);
+
+        var logoInput = document.getElementById('logo-input');
+        if (logoInput.files && logoInput.files[0]) {
+            formData.append('logo', logoInput.files[0]);
+        }
+
+        fetch('/api/register', {
+            method: 'POST',
+            body: formData
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data.success) {
+                document.querySelectorAll('.reg-step').forEach(function(s) { s.classList.remove('active'); });
+                document.querySelector('.steps').style.display = 'none';
+                document.getElementById('reg-success-page').style.display = 'block';
+            } else {
+                showError(data.error || 'Registration failed. Please try again.');
+                btn.textContent = '🚀 Register My Restaurant!';
+                btn.disabled = false;
+            }
+        })
+        .catch(function() {
+            showError('Something went wrong. Please try again!');
+            btn.textContent = '🚀 Register My Restaurant!';
+            btn.disabled = false;
+        });
+    }
+
+    // ── LOGIN ──
+    function doLogin() {
+        var email = document.getElementById('login-email').value.trim();
+        var password = document.getElementById('login-password').value;
+        if (!email || !password) {
+            document.getElementById('login-error').style.display = 'block';
+            document.getElementById('login-error').textContent = 'Please enter email and password!';
+            return;
+        }
+        fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email, password: password })
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data.token) {
+                localStorage.setItem('admin_token', data.token);
+                window.location.href = '/admin';
+            } else {
+                document.getElementById('login-error').style.display = 'block';
+                document.getElementById('login-error').textContent = data.error || 'Invalid email or password!';
+            }
+        });
+    }
+
+    // ── HELPERS ──
+    function showError(msg) {
+        var el = document.getElementById('reg-error');
+        el.style.display = 'block';
+        el.textContent = '⚠️ ' + msg;
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    function hideError() {
+        document.getElementById('reg-error').style.display = 'none';
+        if (document.getElementById('login-error'))
+            document.getElementById('login-error').style.display = 'none';
+    }
+    function togglePass(id) {
+        var input = document.getElementById(id);
+        input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    // Allow Enter key to proceed
+    document.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            if (currentStep === 1) goToStep2();
+            else if (currentStep === 2) goToStep3();
+            else if (currentStep === 3) submitRegistration();
+        }
+    });
+</script>
+</body>
+</html>

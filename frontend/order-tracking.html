@@ -1,0 +1,617 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Tracking — QR Food</title>
+    <script src="/js/theme.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+    <style>
+        :root {
+            --red: #E74C3C;
+            --red-dark: #C0392B;
+            --green: #27AE60;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(160deg, #1A1A2E 0%, #16213E 50%, #0F3460 100%) !important;
+            color: white !important;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 0 0 40px;
+        }
+
+        /* ── Top bar ─────────────────────────────────────── */
+        .topbar {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(12px);
+        }
+
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .topbar-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .topbar-name {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.2px;
+        }
+
+        .topbar-table {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* ── Main content ────────────────────────────────── */
+        .content {
+            width: 100%;
+            max-width: 440px;
+            padding: 36px 24px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* ── Status icon ─────────────────────────────────── */
+        .status-icon-wrap {
+            width: 100px;
+            height: 100px;
+            border-radius: 28px;
+            background: rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 52px;
+            margin-bottom: 24px;
+            border: 2px solid rgba(255,255,255,0.12);
+            animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to   { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0%,100% { transform: scale(1); }
+            50%      { transform: scale(1.06); }
+        }
+
+        .pulsing { animation: pulse 1.5s ease-in-out infinite; }
+
+        .status-title {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .status-sub {
+            font-size: 15px;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 4px;
+            line-height: 1.5;
+        }
+
+        /* ── Order pill ──────────────────────────────────── */
+        .order-pill {
+            margin-top: 20px;
+            background: rgba(231,76,60,0.18);
+            border: 2px solid var(--red);
+            padding: 12px 28px;
+            border-radius: 14px;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--red);
+        }
+
+        /* ── Wait badge ──────────────────────────────────── */
+        .wait-badge {
+            margin-top: 12px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.14);
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            color: rgba(255,255,255,0.8);
+            font-weight: 600;
+            display: none;
+        }
+
+        /* ── Progress tracker ────────────────────────────── */
+        .tracker {
+            display: flex;
+            align-items: center;
+            margin: 30px 0 20px;
+            width: 100%;
+            max-width: 340px;
+        }
+
+        .step { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+
+        .step-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.06);
+            border: 2px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.4s;
+            color: rgba(255,255,255,0.3);
+        }
+
+        .step-label {
+            font-size: 10px;
+            color: rgba(255,255,255,0.3);
+            font-weight: 600;
+            transition: all 0.4s;
+        }
+
+        .step-line {
+            flex: 1;
+            height: 3px;
+            background: rgba(255,255,255,0.1);
+            margin-bottom: 22px;
+            transition: all 0.4s;
+            border-radius: 2px;
+        }
+
+        .step.active .step-icon {
+            background: var(--red);
+            border-color: var(--red);
+            color: white;
+            box-shadow: 0 0 20px rgba(231,76,60,0.5);
+        }
+
+        .step.active .step-label { color: var(--red); }
+
+        .step.done .step-icon {
+            background: var(--green);
+            border-color: var(--green);
+            color: white;
+        }
+
+        .step.done .step-label { color: var(--green); }
+
+        .step-line.done { background: var(--green); }
+
+        /* ── Status card ─────────────────────────────────── */
+        .status-card {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 18px;
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            width: 100%;
+            max-width: 340px;
+        }
+
+        .status-card-icon { font-size: 32px; }
+
+        .status-card-txt {
+            font-size: 14px;
+            color: rgba(255,255,255,0.75);
+            font-weight: 600;
+            text-align: left;
+            line-height: 1.4;
+        }
+
+        /* ── Payment result cards ────────────────────────── */
+        .payment-card {
+            width: 100%;
+            max-width: 340px;
+            border-radius: 18px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            border: 1px solid;
+            text-align: left;
+        }
+
+        .payment-card.success {
+            background: rgba(39,174,96,0.1);
+            border-color: rgba(39,174,96,0.3);
+        }
+
+        .payment-card.failed {
+            background: rgba(231,76,60,0.1);
+            border-color: rgba(231,76,60,0.3);
+        }
+
+        .payment-card.cancelled {
+            background: rgba(255,255,255,0.05);
+            border-color: rgba(255,255,255,0.12);
+        }
+
+        .payment-card-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 6px;
+            opacity: 0.6;
+        }
+
+        .payment-card-val {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        /* ── Action buttons ──────────────────────────────── */
+        .actions {
+            width: 100%;
+            max-width: 340px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .btn-primary {
+            padding: 16px;
+            background: linear-gradient(135deg, var(--red), var(--red-dark));
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(231,76,60,0.3);
+            transition: transform 0.15s;
+        }
+
+        .btn-primary:active { transform: scale(0.98); }
+
+        .btn-ghost {
+            padding: 14px;
+            background: rgba(255,255,255,0.06);
+            color: rgba(255,255,255,0.7);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+            transition: all 0.15s;
+        }
+
+        .btn-ghost:hover { background: rgba(255,255,255,0.1); }
+
+        /* ── Footer ──────────────────────────────────────── */
+        .page-footer {
+            font-size: 13px;
+            color: rgba(255,255,255,0.2);
+            margin-top: 28px;
+        }
+
+        /* ── Live dot ────────────────────────────────────── */
+        .live-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            margin-right: 5px;
+            animation: blink 1.2s ease-in-out infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            0%,100% { opacity: 1; }
+            50%      { opacity: 0.3; }
+        }
+
+        .live-label {
+            font-size: 11px;
+            color: rgba(255,255,255,0.4);
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body class="order-page">
+
+<div class="topbar">
+    <div class="topbar-brand">
+        <div class="topbar-logo">🍽️</div>
+        <div class="topbar-name">Order Tracking</div>
+    </div>
+    <div class="topbar-table" id="table-chip">🪑 —</div>
+</div>
+
+<div class="content">
+
+    <div class="status-icon-wrap" id="status-icon">🎉</div>
+    <div class="status-title" id="status-title">Order Placed!</div>
+    <div class="status-sub" id="status-sub">Your order has been sent to the kitchen!</div>
+    <div class="status-sub" id="status-sub2" style="margin-bottom:0;">We'll prepare it right away 👨‍🍳</div>
+
+    <div class="order-pill">Order #<span id="order-num">—</span></div>
+    <div class="wait-badge" id="wait-badge">⏱️ Est. wait: <span id="wait-time">~5 min</span></div>
+
+    <div id="payment-card-wrap"></div>
+
+    <div class="tracker" id="tracker-wrap">
+        <div class="step active" id="step-placed">
+            <div class="step-icon">✓</div>
+            <div class="step-label">Placed</div>
+        </div>
+        <div class="step-line" id="line-1"></div>
+        <div class="step" id="step-preparing">
+            <div class="step-icon">🔥</div>
+            <div class="step-label">Preparing</div>
+        </div>
+        <div class="step-line" id="line-2"></div>
+        <div class="step" id="step-ready">
+            <div class="step-icon">✅</div>
+            <div class="step-label">Ready</div>
+        </div>
+        <div class="step-line" id="line-3"></div>
+        <div class="step" id="step-served">
+            <div class="step-icon">🍽️</div>
+            <div class="step-label">Served</div>
+        </div>
+    </div>
+
+    <div class="live-label" id="live-label"><span class="live-dot"></span>Live tracking</div>
+
+    <div class="status-card">
+        <div class="status-card-icon" id="card-icon">⏳</div>
+        <div class="status-card-txt" id="card-txt">Waiting for kitchen confirmation...</div>
+    </div>
+
+    <div class="actions">
+        <a class="btn-primary" id="btn-order-more" href="#">+ Order More</a>
+
+    <div class="page-footer">☕ Thank you for your order!</div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+var params     = new URLSearchParams(window.location.search);
+var orderId    = params.get('order_id');
+var tableId    = params.get('table') || 1;
+var restaurantId = params.get('restaurant') || 1;
+var payment    = params.get('payment'); // 'success' | 'failed' | 'cancelled' | null
+
+// ── Wire up links ──────────────────────────────────────────────────────────────
+document.getElementById('btn-order-more').href =
+    '/order?table=' + encodeURIComponent(tableId) + '&restaurant=' + encodeURIComponent(restaurantId);
+
+// ── Load order info (table + status) from the order itself ────────────────────
+function loadOrderDetails(id, onStatus) {
+    fetch('/api/orders/' + id)
+        .then(function(r){ return r.json(); })
+        .then(function(order){
+            if (order.table_number) {
+                document.getElementById('table-chip').textContent = '🪑 ' + order.table_number;
+            }
+            if (order.payment_method === 'khalti' && order.payment_status === 'paid') {
+                renderPaymentCard('success');
+            }
+            if (onStatus && order.status) onStatus(order.status);
+        })
+        .catch(function(){});
+}
+
+// ── Render payment result card ─────────────────────────────────────────────────
+function renderPaymentCard(type) {
+    var wrap = document.getElementById('payment-card-wrap');
+    var configs = {
+        success: {
+            cls: 'success',
+            label: 'Payment Status',
+            val: '✅ Payment Successful via Khalti'
+        },
+        failed: {
+            cls: 'failed',
+            label: 'Payment Status',
+            val: '⚠️ Payment could not be verified'
+        },
+        cancelled: {
+            cls: 'cancelled',
+            label: 'Payment Status',
+            val: '↩️ Payment was cancelled'
+        }
+    };
+    var c = configs[type];
+    if (!c) return;
+    wrap.innerHTML =
+        '<div class="payment-card ' + c.cls + '" style="margin-top:16px;">' +
+            '<div class="payment-card-label">' + c.label + '</div>' +
+            '<div class="payment-card-val">' + c.val + '</div>' +
+        '</div>';
+}
+
+// ── Update tracker UI per order status ────────────────────────────────────────
+function updateStatus(status) {
+    var icon    = document.getElementById('status-icon');
+    var title   = document.getElementById('status-title');
+    var sub     = document.getElementById('status-sub');
+    var sub2    = document.getElementById('status-sub2');
+    var cardIcon = document.getElementById('card-icon');
+    var cardTxt  = document.getElementById('card-txt');
+
+    ['placed','preparing','ready','served'].forEach(function(s){
+        document.getElementById('step-' + s).className = 'step';
+    });
+    ['line-1','line-2','line-3'].forEach(function(l){
+        document.getElementById(l).className = 'step-line';
+    });
+    icon.classList.remove('pulsing');
+
+    if (status === 'pending') {
+        document.getElementById('step-placed').classList.add('active');
+        icon.textContent = '🎉';
+        title.textContent = 'Order Placed!';
+        sub.textContent  = 'Your order has been sent to the kitchen!';
+        sub2.textContent = "We'll prepare it right away 👨‍🍳";
+        cardIcon.textContent = '⏳';
+        cardTxt.textContent  = 'Waiting for kitchen confirmation...';
+
+    } else if (status === 'preparing') {
+        document.getElementById('step-placed').classList.add('done');
+        document.getElementById('line-1').classList.add('done');
+        document.getElementById('step-preparing').classList.add('active');
+        icon.textContent = '👨‍🍳';
+        title.textContent = 'Being Prepared!';
+        sub.textContent  = 'The kitchen is cooking your order!';
+        sub2.textContent = 'Please wait a few minutes 🔥';
+        cardIcon.textContent = '🔥';
+        cardTxt.textContent  = 'Kitchen is preparing your food...';
+        icon.classList.add('pulsing');
+
+    } else if (status === 'ready') {
+        ['placed','preparing'].forEach(function(s){
+            document.getElementById('step-' + s).classList.add('done');
+        });
+        ['line-1','line-2'].forEach(function(l){
+            document.getElementById(l).classList.add('done');
+        });
+        document.getElementById('step-ready').classList.add('active');
+        icon.textContent = '✅';
+        title.textContent = 'Order Ready!';
+        sub.textContent  = 'Your food is ready!';
+        sub2.textContent = 'Waiter is bringing it to your table 🍽️';
+        cardIcon.textContent = '🍽️';
+        cardTxt.textContent  = 'Your food is on the way to your table!';
+
+    } else if (status === 'served') {
+        ['placed','preparing','ready'].forEach(function(s){
+            document.getElementById('step-' + s).classList.add('done');
+        });
+        ['line-1','line-2','line-3'].forEach(function(l){
+            document.getElementById(l).classList.add('done');
+        });
+        document.getElementById('step-served').classList.add('active');
+        icon.textContent = '😊';
+        title.textContent = 'Enjoy Your Meal!';
+        sub.textContent  = 'Your order has been served!';
+        sub2.textContent = 'Thank you for dining with us ⭐';
+        cardIcon.textContent = '⭐';
+        cardTxt.textContent  = 'Thank you! Please visit us again!';
+        document.getElementById('live-label').style.display = 'none';
+
+    } else if (status === 'cancelled') {
+        icon.textContent = '❌';
+        title.textContent = 'Payment Cancelled';
+        sub.textContent  = 'You cancelled the Khalti payment.';
+        sub2.textContent = 'Your order was not confirmed.';
+        cardIcon.textContent = '↩️';
+        cardTxt.textContent  = 'Go back and choose a different payment method.';
+        document.getElementById('tracker-wrap').style.display = 'none';
+        document.getElementById('live-label').style.display = 'none';
+
+    } else if (status === 'failed') {
+        icon.textContent = '⚠️';
+        title.textContent = 'Payment Failed';
+        sub.textContent  = 'We could not verify your Khalti payment.';
+        sub2.textContent = 'Please contact staff or try again.';
+        cardIcon.textContent = '⚠️';
+        cardTxt.textContent  = 'Show Order #' + orderId + ' to restaurant staff.';
+        document.getElementById('tracker-wrap').style.display = 'none';
+        document.getElementById('live-label').style.display = 'none';
+    }
+}
+
+// ── Wait time ──────────────────────────────────────────────────────────────────
+function showWaitTime() {
+    fetch('/api/orders/wait-time/' + restaurantId)
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+            var badge = document.getElementById('wait-badge');
+            document.getElementById('wait-time').textContent = '~' + d.estimated_minutes + ' min';
+            badge.style.display = 'block';
+        })
+        .catch(function(){});
+}
+
+// ── Socket.io live tracking ────────────────────────────────────────────────────
+var socket = io();
+function listenUpdates(id) {
+    socket.emit('join_order', id);
+    socket.on('order_updated', function(data) {
+        if (parseInt(data.orderId) === parseInt(id)) {
+            updateStatus(data.status);
+        }
+    });
+}
+
+// ── Initialise ─────────────────────────────────────────────────────────────────
+if (!orderId) {
+    document.getElementById('status-icon').textContent = '🔍';
+    document.getElementById('status-title').textContent = 'No Order Found';
+    document.getElementById('status-sub').textContent = 'Scan your table QR code to start ordering.';
+    document.getElementById('status-sub2').textContent = '';
+    document.getElementById('tracker-wrap').style.display = 'none';
+    document.getElementById('live-label').style.display = 'none';
+    document.getElementById('order-num').textContent = '—';
+} else {
+    document.getElementById('order-num').textContent = orderId;
+
+    if (payment === 'cancelled') {
+        loadOrderDetails(orderId, null);
+        updateStatus('cancelled');
+        renderPaymentCard('cancelled');
+    } else if (payment === 'failed') {
+        loadOrderDetails(orderId, null);
+        updateStatus('failed');
+        renderPaymentCard('failed');
+    } else {
+        // Normal order (cash/eSewa) or Khalti success — get real status from DB
+        loadOrderDetails(orderId, function(status) {
+            updateStatus(status);
+        });
+        showWaitTime();
+        listenUpdates(orderId);
+    }
+}
+</script>
+</body>
+</html>
